@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "common.fullname" . }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+spec:
+  # The API writes to files on the PVC and needs a single writer.
+  replicas: 1
+  strategy:
+    type: Recreate
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      {{- include "common.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "common.selectorLabels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: "ghcr.io/duartesantos8/opengym-api:{{ .Chart.AppVersion }}"
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DATA_DIR
+              value: /data
+            - name: RP_ID
+              value: {{ include "common.domain" . | quote }}
+            - name: ORIGIN
+              value: {{ include "common.url" . | quote }}
+            - name: FIRST_USER_ADMIN
+              value: "1"
+          ports:
+            - name: api
+              containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: api
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: api
+            initialDelaySeconds: 30
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+        - name: web
+          image: "ghcr.io/duartesantos8/opengym-web:{{ .Chart.AppVersion }}"
+          env:
+            - name: NGINX_PORT
+              value: "8080"
+            - name: BACKEND
+              value: "127.0.0.1"
+          ports:
+            - name: web
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: web
+          livenessProbe:
+            httpGet:
+              path: /
+              port: web
+            initialDelaySeconds: 30
+          resources:
+            requests:
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-data

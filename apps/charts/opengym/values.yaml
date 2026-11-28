@@ -1,0 +1,22 @@
+subdomain: opengym
+
+service:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: web
+
+virtualService:
+  enabled: true
+  gateways:
+    private: true
+
+persistentVolumeClaims:
+  - name: data
+    size: 5Gi
+    storageClassName: local-path
+    backup: true
+
+probe:
+  path: /api/health
