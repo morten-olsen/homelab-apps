@@ -104,6 +104,9 @@ externalSecrets:
 env:
   PAPERLESS_URL:
     value: "https://{subdomain}.{domain}"
+  # The blackbox monitor requests the Service DNS name, not the public URL.
+  PAPERLESS_ALLOWED_HOSTS:
+    value: "{release}.{namespace}.svc.cluster.local"
   PAPERLESS_SECRET_KEY:
     valueFrom:
       secretKeyRef:

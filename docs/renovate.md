@@ -103,6 +103,9 @@ Paperless 3.5.1 restricts allowed hosts when `PAPERLESS_URL` is set. Its chart u
 an in-container HTTP exec probe against `localhost`, which Paperless explicitly
 allows for health checks. A Kubernetes HTTP probe uses the pod IP as its Host
 header and is rejected with `DisallowedHost`, causing repeated liveness restarts.
+The internal blackbox monitor uses the Service DNS name; the chart adds only
+that exact hostname through `PAPERLESS_ALLOWED_HOSTS`, alongside the public URL
+and localhost.
 Keep host validation enabled; do not work around this with a wildcard allowlist
 or a pinned pod IP. After upgrades, verify rollout health and the localhost probe
 in the running container, not just the rendered chart. See the upstream
