@@ -15,9 +15,20 @@ deployment:
 container:
   port: 8000
   healthProbe:
-    type: httpGet
-    path: /api/
-    port: http
+    # PAPERLESS_URL restricts allowed hosts; localhost is allowed by Paperless
+    # for its Docker health check, whereas Kubernetes' pod-IP Host is rejected.
+    type: exec
+    command:
+      - curl
+      - --fail
+      - --silent
+      - --show-error
+      - --max-time
+      - "2"
+      - --output
+      - /dev/null
+      - http://localhost:8000/api/
+    timeoutSeconds: 3
 
 # Service configuration
 service:
