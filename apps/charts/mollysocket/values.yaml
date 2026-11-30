@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/mollyim/mollysocket
-  tag: 1.7.1@sha256:4b4c1023b743a7e2a654201547c5b410269f203a4e4a5a2e171351e12587b19c
+  tag: 1.7.1@sha256:8a32df68d9e6f3f2f379747bd598f1a9a488f4b257dfd0d10f63ed44320fcd6e
   pullPolicy: IfNotPresent
 
 subdomain: mollysocket
@@ -14,7 +14,7 @@ dns:
 
 initContainers:
   - name: mollysocket-vapid-gentor
-    image: "ghcr.io/mollyim/mollysocket:1.7.1@sha256:4b4c1023b743a7e2a654201547c5b410269f203a4e4a5a2e171351e12587b19c"
+    image: "ghcr.io/mollyim/mollysocket:1.7.1@sha256:8a32df68d9e6f3f2f379747bd598f1a9a488f4b257dfd0d10f63ed44320fcd6e"
     imagePullPolicy: IfNotPresent
     command: ["sh", "-c"]
     args:
