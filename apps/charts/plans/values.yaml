@@ -1,0 +1,49 @@
+# Plans: to-dos shared by people and their agents (code.olsen.cloud/morten-olsen/plans).
+image:
+  repository: code.olsen.cloud/morten-olsen/plans
+  # Pinned by tag and digest; written by the plans repo's deploy-release on each release.
+  tag: 0.1.1@sha256:a8314e8d23012597125be436cbefd1c75b9d63642e37e85f2d2892194c8c0276
+  pullPolicy: IfNotPresent
+
+# Private gateway only: https://plans.<domain>, LAN and VPN.
+subdomain: plans
+
+deployment:
+  strategy: Recreate # SQLite on one ReadWriteOnce claim: never two writers
+  replicas: 1
+  revisionHistoryLimit: 2
+  terminationGracePeriodSeconds: 15
+  uid: 10001
+  gid: 10001
+
+container:
+  port: 3000
+  resources:
+    requests: { cpu: 25m, memory: 96Mi, ephemeral-storage: 128Mi }
+    limits: { cpu: '1', memory: 384Mi, ephemeral-storage: 512Mi }
+
+service:
+  port: 3000
+
+probe:
+  path: /api/health
+
+persistentVolumeClaims:
+  - name: data
+    size: 2Gi
+    # local-path: the only class in the cluster.
+    storageClassName: local-path
+    backup: true
+
+# People sign in through this public client (authorization code + PKCE, refresh). The operator
+# writes the issuer and client id to plans-oidc-credentials.
+oidc:
+  clientId: plans
+  # Signs tokens with a keypair (RS256); Plans checks them against the issuer's JWKS.
+  signingKeyName: authentik Self-signed Certificate
+  # Who uses Plans (the Authentik group gitops/prod/plans), as id and uuid of existing users.
+  members: []
+  # Others who may sign in at all.
+  allowedGroups:
+    - name: admin
+      namespace: shared

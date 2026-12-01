@@ -1,0 +1,53 @@
+{{- $authentik := .Values.globals.authentik.ref }}
+# The people who use Plans: the Authentik group gitops/<namespace>/plans. Plans itself checks no group
+# (its ADR 0008); Authentik decides who may sign in at all.
+apiVersion: authentik.homelab.mortenolsen.pro/v1alpha1
+kind: AuthentikGroup
+metadata:
+  name: plans
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    app.kubernetes.io/name: plans
+spec:
+  serverRef:
+    name: {{ $authentik.name }}
+    namespace: {{ $authentik.namespace }}
+  members: {{ toJson .Values.oidc.members }}
+---
+# A public client: the app signs in with the authorization code grant and PKCE (in the browser at
+# /auth/callback, natively at plans://auth/callback, and Metro's dev server at localhost:8081) and
+# refreshes its tokens. The operator writes clientId, issuer and jwksUrl to plans-oidc-credentials.
+apiVersion: authentik.homelab.mortenolsen.pro/v1alpha1
+kind: AuthentikClient
+metadata:
+  name: plans
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: plans
+spec:
+  serverRef:
+    name: {{ $authentik.name }}
+    namespace: {{ $authentik.namespace }}
+  name: plans
+  clientId: {{ .Values.oidc.clientId }}
+  clientType: public
+  signingKeyName: {{ .Values.oidc.signingKeyName | quote }}
+  # Stable across renames: Plans keeps its users by subject.
+  subjectMode: user_uuid
+  scopes: [openid, profile, email, offline_access]
+  grantTypes:
+    - authorization_code
+    - refresh_token
+  redirectUris:
+    - "https://plans.{{ .Values.globals.domain }}/auth/callback"
+    - "plans://auth/callback"
+    - "http://localhost:8081/auth/callback"
+  allowedGroups:
+    - name: plans
+      namespace: {{ .Release.Namespace }}
+    {{- range .Values.oidc.allowedGroups }}
+    - name: {{ .name }}
+      namespace: {{ .namespace }}
+    {{- end }}

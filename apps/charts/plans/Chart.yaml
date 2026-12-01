@@ -1,0 +1,9 @@
+apiVersion: v2
+name: plans
+description: Things-inspired to-dos shared by people and their agents (code.olsen.cloud/morten-olsen/plans)
+type: application
+version: 0.1.0
+dependencies:
+  - name: homelab-common
+    version: 0.3.0
+    repository: https://mortenolsen.pro/homelab-core/
