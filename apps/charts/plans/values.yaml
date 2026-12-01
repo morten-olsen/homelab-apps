@@ -2,7 +2,7 @@
 image:
   repository: code.olsen.cloud/morten-olsen/plans
   # Pinned by tag and digest; written by the plans repo's deploy-release on each release.
-  tag: 0.3.0@sha256:ce30f9d61ef77e7eda2e8a29abda723899aba7fcb0e94f2f831d9eeca5100b8d
+  tag: 0.4.0@sha256:97c84891b09d1e189e1795741cb30e7f9dc1568448f66783c32c712c53bb1501
   pullPolicy: IfNotPresent
 
 # Private gateway only: https://plans.<domain>, LAN and VPN.
