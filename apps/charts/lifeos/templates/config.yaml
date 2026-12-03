@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "common.fullname" . }}-config
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+data:
+  lifeos.toml: |
+    data = "/data/lifeos.db"
+    listen = "0.0.0.0:{{ .Values.container.grpcPort }}"
+    policies = "/etc/lifeos/policies.cedar"
+    files_root = "/data/files"
+    sync_interval = {{ .Values.config.syncInterval }}
+    secret_key_env = "LIFEOS_SECRET_KEY"
+
+    [mcp]
+    listen = "0.0.0.0:{{ .Values.container.httpPort }}"
+    allowed_hosts = [{{ include "common.domain" . | quote }}, "{{ include "common.domain" . }}:443"]
+    {{- range .Values.config.actors }}
+
+    [[actors]]
+    name = {{ .name | quote }}
+    self = {{ .self | default false }}
+    token_env = "LIFEOS_TOKEN_{{ .name | upper | replace "-" "_" }}"
+    {{- end }}
+  policies.cedar: |
+    {{- .Values.config.policies | nindent 4 }}

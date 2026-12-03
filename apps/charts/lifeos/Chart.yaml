@@ -1,0 +1,9 @@
+apiVersion: v2
+name: lifeos
+description: The LifeOS hub (code.olsen.cloud/morten-olsen/lifeos), serving gRPC and MCP
+type: application
+version: 0.1.0
+dependencies:
+  - name: homelab-common
+    version: 0.3.0
+    repository: https://mortenolsen.pro/homelab-core/

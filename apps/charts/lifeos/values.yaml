@@ -1,0 +1,37 @@
+image:
+  repository: code.olsen.cloud/morten-olsen/lifeos
+  tag: 0.1.0@sha256:9a2eb53c55ce2bfc1241f6d43743a5af6c5329fa0179cde10e4aacd5493805cd
+  pullPolicy: IfNotPresent
+
+subdomain: lifeos
+
+deployment:
+  strategy: Recreate
+  replicas: 1
+  revisionHistoryLimit: 2
+  terminationGracePeriodSeconds: 30
+  uid: 10001
+  gid: 10001
+
+container:
+  grpcPort: 7420
+  httpPort: 7421
+  resources:
+    requests: { cpu: 50m, memory: 128Mi, ephemeral-storage: 256Mi }
+    limits: { cpu: "2", memory: 1Gi, ephemeral-storage: 1Gi }
+
+persistentVolumeClaims:
+  - name: data
+    size: 1Gi
+    storageClassName: local-path
+    backup: true
+
+config:
+  syncInterval: 30
+  actors:
+    - name: me
+      self: true
+    - name: assistant
+  policies: |
+    @id("assistant-uses-tasks")
+    permit(principal == Actor::"assistant", action in Action::"lifeos.tasks.v1", resource);
