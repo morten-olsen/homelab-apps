@@ -1,6 +1,6 @@
 image:
   repository: code.olsen.cloud/morten-olsen/lifeos
-  tag: 0.2.0@sha256:c344d3e442ea4fc538dd847ab6e97c0cacc7db9fa12b10ca9c403b2163915830
+  tag: 0.3.0@sha256:c34c0bd1c134f8bfaa6bcdc9669889d1a4697ad765cfb0281babea512507fead
   pullPolicy: IfNotPresent
 
 subdomain: lifeos
