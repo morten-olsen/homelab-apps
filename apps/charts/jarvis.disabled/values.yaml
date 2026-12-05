@@ -1,0 +1,24 @@
+image:
+  repository: code.olsen.cloud/ai/jarvis
+  tag: unreleased
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+globals: {}
+
+container:
+  env:
+    JARVIS_LLM_BASE_URL: https://llama.olsen.cloud/v1
+    JARVIS_LLM_MODEL: qwen3-8b-fast
+  envSecret: ""
+  mcpConfigSecret: ""
+  modelsClaim: ""
+  resources:
+    requests: { cpu: 250m, memory: 512Mi, ephemeral-storage: 128Mi }
+    limits: { cpu: "4", memory: 2Gi, ephemeral-storage: 512Mi }
+
+persistentVolumeClaims:
+  - name: data
+    size: 2Gi
+    storageClassName: local-path
+    backup: false

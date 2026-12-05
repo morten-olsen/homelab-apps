@@ -1,0 +1,9 @@
+apiVersion: v2
+name: jarvis
+description: Private voice and text conversation service with deferred MCP tools
+type: application
+version: 0.1.0
+dependencies:
+  - name: homelab-common
+    version: 0.3.0
+    repository: https://mortenolsen.pro/homelab-core/
