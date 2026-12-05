@@ -4,10 +4,13 @@ image:
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
+subdomain: jarvis
 globals: {}
 
 container:
   env:
+    # The gateway runs in this pod CIDR. The NetworkPolicy admits its pods only.
+    FORWARDED_ALLOW_IPS: "127.0.0.1,10.42.0.0/24"
     JARVIS_LLM_BASE_URL: https://llama.olsen.cloud/v1
     JARVIS_LLM_MODEL: gemma-4-26b-a4b
   envSecret: ""

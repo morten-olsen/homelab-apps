@@ -1,13 +1,10 @@
 # Jarvis
 
 Jarvis starts with a single SQLite writer and the `gemma-4-26b-a4b` llama-swap
-model. The ClusterIP service is available through Kubernetes port forwarding.
-
-```sh
-kubectl -n prod port-forward svc/jarvis 8000:8000
-```
-
-Open `http://localhost:8000` and check `/ready` before trying a text conversation.
+model. Open `https://jarvis.olsen.cloud` from the private network. The Istio
+route supports WebSockets and the NetworkPolicy permits ingress from the private
+gateway pods. For local troubleshooting, use `kubectl -n prod port-forward
+svc/jarvis 8000:8000` and open `http://localhost:8000`.
 
 For Hindsight Personal, create a Secret containing the Jarvis MCP configuration
 as `mcp.json`, then set `container.mcpConfigSecret` to its name. Put credentials

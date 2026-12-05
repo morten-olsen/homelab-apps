@@ -1,4 +1,6 @@
 {{- $c := .Values.container }}
+{{- $hosts := list "localhost" "127.0.0.1" (include "common.domain" .) | toJson }}
+{{- $env := mergeOverwrite (dict "JARVIS_ALLOWED_HOSTS" $hosts) $c.env }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -70,7 +72,7 @@ spec:
             - name: JARVIS_MCP_CONFIG
               value: /etc/jarvis/mcp.json
             {{- end }}
-            {{- range $name, $value := $c.env }}
+            {{- range $name, $value := $env }}
             - name: {{ $name }}
               value: {{ $value | quote }}
             {{- end }}
