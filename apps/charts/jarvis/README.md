@@ -1,6 +1,6 @@
 # Jarvis
 
-Jarvis starts with a single SQLite writer and the `qwen3-8b-fast` llama-swap
+Jarvis starts with a single SQLite writer and the `gemma-4-26b-a4b` llama-swap
 model. The ClusterIP service is available through Kubernetes port forwarding.
 
 ```sh

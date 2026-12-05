@@ -9,7 +9,7 @@ globals: {}
 container:
   env:
     JARVIS_LLM_BASE_URL: https://llama.olsen.cloud/v1
-    JARVIS_LLM_MODEL: qwen3-8b-fast
+    JARVIS_LLM_MODEL: gemma-4-26b-a4b
   envSecret: ""
   mcpConfigSecret: ""
   modelsClaim: ""
