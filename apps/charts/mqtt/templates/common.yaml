@@ -1,1 +1,4 @@
-{{ include "common.all" (list . .Values) }}
+{{- $manifest := include "common.all" (list . .Values) -}}
+{{- /* The shared chart renders one command for both probes. Give liveness its own MQTT client ID. */ -}}
+{{- $livenessCommand := "(?m)(^ +livenessProbe:\\n(?: {12,}[^\\n]*\\n)*? {12,}[^\\n]* -i )readiness_client\\b" -}}
+{{ regexReplaceAll $livenessCommand $manifest "${1}liveness_client" }}
