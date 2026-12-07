@@ -1,1 +1,2 @@
 {{ include "common.pvc" (list . .Values) }}
+{{ include "common.backup" (list . .Values) }}

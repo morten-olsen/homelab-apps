@@ -1,6 +1,6 @@
 image:
   repository: code.olsen.cloud/ai/jarvis
-  tag: sha-1ad6b154@sha256:dd562ac9649fb7c7a2ff10de91185c3c4ed6b98147e64debcf77d6e36c998714
+  tag: sha-b8ae9dc0@sha256:a35c7a92c3aa96778a2a6e709d77439224a3651eb57750961c941953885562cc
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -9,19 +9,25 @@ globals: {}
 
 container:
   env:
-    # The gateway runs in this pod CIDR. The NetworkPolicy admits its pods only.
-    FORWARDED_ALLOW_IPS: "127.0.0.1,10.42.0.0/24"
-    JARVIS_LLM_BASE_URL: https://llama.olsen.cloud/v1
+    JARVIS_LLM_URL: https://llama.olsen.cloud/v1
     JARVIS_LLM_MODEL: gemma-4-26b-a4b
+  # Name of a Secret with further settings, such as JARVIS_LLM_API_KEY.
   envSecret: ""
-  mcpConfigSecret: ""
-  modelsClaim: ""
+  # The Piper voice the speech models are downloaded with.
+  voice: en_US-lessac-medium
   resources:
-    requests: { cpu: 250m, memory: 512Mi, ephemeral-storage: 128Mi }
+    # With the speech models loaded the process holds about 1.1 GiB.
+    requests: { cpu: 250m, memory: 1Gi, ephemeral-storage: 128Mi }
     limits: { cpu: "4", memory: 2Gi, ephemeral-storage: 512Mi }
 
 persistentVolumeClaims:
+  # The database: what the agent knows how to do, and every conversation.
   - name: data
+    size: 2Gi
+    storageClassName: local-path
+    backup: true
+  # The speech models, about 740 MB. The pod downloads what is missing when it starts.
+  - name: models
     size: 2Gi
     storageClassName: local-path
     backup: false

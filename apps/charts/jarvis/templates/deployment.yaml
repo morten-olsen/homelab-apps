@@ -1,6 +1,4 @@
 {{- $c := .Values.container }}
-{{- $hosts := list "localhost" "127.0.0.1" (include "common.domain" .) | toJson }}
-{{- $env := mergeOverwrite (dict "JARVIS_ALLOWED_HOSTS" $hosts) $c.env }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -35,6 +33,27 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      initContainers:
+        # Downloads whichever speech models are missing; a no-op once they are there. Voice
+        # stays off when this fails, and the rest of the agent starts all the same.
+        - name: models
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - jarvis-models --voice {{ $c.voice | quote }} || echo "The speech models are incomplete, so voice is off."
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          securityContext: &locked
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: models, mountPath: /models }
+            - { name: tmp, mountPath: /tmp }
       containers:
         - name: jarvis
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -43,9 +62,8 @@ spec:
             - { name: http, containerPort: 8000, protocol: TCP }
           startupProbe:
             httpGet: &ready
-              path: /ready
+              path: /api/ready
               port: http
-              httpHeaders: [{ name: Host, value: localhost }]
             periodSeconds: 5
             failureThreshold: 60
           readinessProbe:
@@ -53,58 +71,37 @@ spec:
             timeoutSeconds: 3
           livenessProbe:
             httpGet:
-              path: /health
+              path: /api/health
               port: http
-              httpHeaders: [{ name: Host, value: localhost }]
             timeoutSeconds: 3
             failureThreshold: 6
           resources:
             {{- toYaml $c.resources | nindent 12 }}
-          securityContext:
-            readOnlyRootFilesystem: true
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: [ALL]
+          securityContext: *locked
           env:
             - name: TZ
               value: {{ .Values.globals.timezone | default "UTC" | quote }}
-            {{- if $c.mcpConfigSecret }}
-            - name: JARVIS_MCP_CONFIG
-              value: /etc/jarvis/mcp.json
-            {{- end }}
-            {{- range $name, $value := $env }}
+            {{- range $name, $value := $c.env }}
             - name: {{ $name }}
               value: {{ $value | quote }}
             {{- end }}
-          {{- with $c.envSecret }}
           envFrom:
             - secretRef:
+                name: {{ .Release.Name }}-key
+            {{- with $c.envSecret }}
+            - secretRef:
                 name: {{ . | quote }}
-          {{- end }}
+            {{- end }}
           volumeMounts:
             - { name: data, mountPath: /data }
-            - { name: tmp, mountPath: /tmp }
-            {{- if $c.mcpConfigSecret }}
-            - { name: mcp, mountPath: /etc/jarvis, readOnly: true }
-            {{- end }}
-            {{- if $c.modelsClaim }}
             - { name: models, mountPath: /models, readOnly: true }
-            {{- end }}
+            - { name: tmp, mountPath: /tmp }
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: {{ .Release.Name }}-data
-        - name: tmp
-          emptyDir: { sizeLimit: 128Mi }
-        {{- with $c.mcpConfigSecret }}
-        - name: mcp
-          secret:
-            secretName: {{ . | quote }}
-            items: [{ key: mcp.json, path: mcp.json }]
-        {{- end }}
-        {{- with $c.modelsClaim }}
         - name: models
           persistentVolumeClaim:
-            claimName: {{ . | quote }}
-            readOnly: true
-        {{- end }}
+            claimName: {{ .Release.Name }}-models
+        - name: tmp
+          emptyDir: { sizeLimit: 128Mi }
