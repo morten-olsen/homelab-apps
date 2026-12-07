@@ -10,7 +10,7 @@ globals: {}
 container:
   env:
     JARVIS_LLM_URL: https://llama.olsen.cloud/v1
-    JARVIS_LLM_MODEL: gemma-4-26b-a4b
+    JARVIS_LLM_MODEL: qwen4-35b-a3b
   # Name of a Secret with further settings, such as JARVIS_LLM_API_KEY.
   envSecret: ""
   # The voice that speaks, downloaded with the speech models: a Piper voice such as
