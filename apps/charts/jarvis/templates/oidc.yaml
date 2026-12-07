@@ -1,0 +1,96 @@
+{{- if .Values.oidc.enabled }}
+{{- $authentik := .Values.globals.authentik.ref }}
+# The people who use Jarvis: the Authentik group gitops/<namespace>/jarvis. Jarvis itself checks
+# no group (its DESIGN.md, "Sign-in"); Authentik decides who may sign in at all.
+apiVersion: authentik.homelab.mortenolsen.pro/v1alpha1
+kind: AuthentikGroup
+metadata:
+  name: jarvis
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+spec:
+  serverRef:
+    name: {{ $authentik.name }}
+    namespace: {{ $authentik.namespace }}
+  members: {{ toJson .Values.oidc.members }}
+---
+# A public client: the app signs in with the authorization code grant and PKCE (in the browser at
+# /auth/callback, on a phone at jarvis://auth/callback, and from Metro's dev server at
+# localhost:8081) and refreshes its tokens. The operator writes clientId and issuer to
+# jarvis-oidc-credentials.
+apiVersion: authentik.homelab.mortenolsen.pro/v1alpha1
+kind: AuthentikClient
+metadata:
+  name: jarvis
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+spec:
+  serverRef:
+    name: {{ $authentik.name }}
+    namespace: {{ $authentik.namespace }}
+  name: jarvis
+  clientId: {{ .Values.oidc.clientId }}
+  clientType: public
+  signingKeyName: {{ .Values.oidc.signingKeyName | quote }}
+  # Stable across renames: sessions belong to the subject.
+  subjectMode: user_uuid
+  scopes: [openid, profile, email, offline_access]
+  grantTypes:
+    - authorization_code
+    - refresh_token
+  redirectUris:
+    - "https://{{ .Values.subdomain }}.{{ .Values.globals.domain }}/auth/callback"
+    - "jarvis://auth/callback"
+    - "http://localhost:8081/auth/callback"
+  allowedGroups:
+    - name: jarvis
+      namespace: {{ .Release.Namespace }}
+    {{- range .Values.oidc.allowedGroups }}
+    - name: {{ .name }}
+      namespace: {{ .namespace }}
+    {{- end }}
+---
+# The token the operator's tools, such as the jarvis CLI, call the API with once sign-in is on.
+# Read it with: kubectl get secret jarvis-operator -o jsonpath='{.data.JARVIS_OPERATOR_TOKEN}' | base64 -d
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: {{ .Release.Name }}-operator-generator
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  length: 32
+  allowRepeat: true
+  encoding: base64
+  secretKeys:
+    - JARVIS_OPERATOR_TOKEN
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ .Release.Name }}-operator
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  refreshInterval: "0"
+  target:
+    name: {{ .Release.Name }}-operator
+    creationPolicy: Orphan
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: {{ .Release.Name }}-operator-generator
+{{- end }}

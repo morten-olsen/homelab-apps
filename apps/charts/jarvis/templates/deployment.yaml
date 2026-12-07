@@ -85,9 +85,21 @@ spec:
             - name: {{ $name }}
               value: {{ $value | quote }}
             {{- end }}
+            {{- if .Values.oidc.enabled }}
+            - name: JARVIS_OIDC_ISSUER
+              valueFrom:
+                secretKeyRef: { name: jarvis-oidc-credentials, key: issuer }
+            - name: JARVIS_OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef: { name: jarvis-oidc-credentials, key: clientId }
+            {{- end }}
           envFrom:
             - secretRef:
                 name: {{ .Release.Name }}-key
+            {{- if .Values.oidc.enabled }}
+            - secretRef:
+                name: {{ .Release.Name }}-operator
+            {{- end }}
             {{- with $c.envSecret }}
             - secretRef:
                 name: {{ . | quote }}

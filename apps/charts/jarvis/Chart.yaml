@@ -2,7 +2,7 @@ apiVersion: v2
 name: jarvis
 description: Private voice agent with skills built from MCP tools
 type: application
-version: 0.2.0
+version: 0.3.0
 dependencies:
   - name: homelab-common
     version: 0.3.0

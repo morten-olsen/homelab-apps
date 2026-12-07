@@ -20,6 +20,21 @@ container:
     requests: { cpu: 250m, memory: 1Gi, ephemeral-storage: 128Mi }
     limits: { cpu: "4", memory: 2Gi, ephemeral-storage: 512Mi }
 
+# Sign-in. With it on, people sign in through Authentik and the API no longer answers anyone
+# else; the operator's tools use the token in the jarvis-operator Secret. The app that signs in
+# ships with the image from 0.2.0 on.
+oidc:
+  enabled: true
+  clientId: jarvis
+  # Signs tokens with a keypair (RS256); Jarvis checks them against the issuer's published keys.
+  signingKeyName: authentik Self-signed Certificate
+  # Who uses Jarvis (the Authentik group gitops/<namespace>/jarvis), as id and uuid of existing users.
+  members: []
+  # Others who may sign in at all.
+  allowedGroups:
+    - name: admin
+      namespace: shared
+
 persistentVolumeClaims:
   # The database: what the agent knows how to do, and every conversation.
   - name: data
