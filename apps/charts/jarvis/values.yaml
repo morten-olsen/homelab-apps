@@ -1,6 +1,6 @@
 image:
   repository: code.olsen.cloud/ai/jarvis
-  tag: 0.2.1@sha256:9f8fc707a7442c8c416b82f83d93319b38fe5d7ce0161b9474dbaf63f32baaa6
+  tag: 0.3.0@sha256:ded44367de7e555f337d23851bd3cf43d31f787f56c8665567d8e3a5a0c42128
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
