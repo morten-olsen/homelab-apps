@@ -81,6 +81,8 @@ spec:
           env:
             - name: TZ
               value: {{ .Values.globals.timezone | default "UTC" | quote }}
+            - name: JARVIS_VOICE
+              value: {{ $c.voice | quote }}
             {{- range $name, $value := $c.env }}
             - name: {{ $name }}
               value: {{ $value | quote }}

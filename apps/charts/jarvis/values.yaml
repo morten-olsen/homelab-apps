@@ -13,8 +13,10 @@ container:
     JARVIS_LLM_MODEL: gemma-4-26b-a4b
   # Name of a Secret with further settings, such as JARVIS_LLM_API_KEY.
   envSecret: ""
-  # The Piper voice the speech models are downloaded with.
-  voice: en_US-lessac-medium
+  # The voice that speaks, downloaded with the speech models: a Piper voice such as
+  # en_US-lessac-medium (fast, mechanical), or a Kokoro package and speaker (natural, about ten
+  # times slower to synthesize). Kokoro needs the image from 0.5.0 on.
+  voice: kokoro-multi-lang-v1_0:af_heart
   resources:
     # With the speech models loaded the process holds about 1.1 GiB.
     requests: { cpu: 250m, memory: 1Gi, ephemeral-storage: 128Mi }
