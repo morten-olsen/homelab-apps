@@ -17,9 +17,10 @@ spec:
     namespace: {{ $authentik.namespace }}
   members: {{ toJson .Values.oidc.members }}
 ---
-# A public client: the app signs in with the authorization code grant and PKCE (in the browser at
-# /auth/callback, on a phone at jarvis://auth/callback, and from Metro's dev server at
-# localhost:8081) and refreshes its tokens. The operator writes clientId and issuer to
+# A public client: the apps sign in with the authorization code grant and PKCE (in the browser at
+# /auth/callback, in the Android app at jarvis://auth/callback, in its debug build at
+# jarvis-dev://auth/callback so that both can be installed side by side, and from Metro's dev
+# server at localhost:8081) and refresh their tokens. The operator writes clientId and issuer to
 # jarvis-oidc-credentials.
 apiVersion: authentik.homelab.mortenolsen.pro/v1alpha1
 kind: AuthentikClient
@@ -45,6 +46,7 @@ spec:
   redirectUris:
     - "https://{{ .Values.subdomain }}.{{ .Values.globals.domain }}/auth/callback"
     - "jarvis://auth/callback"
+    - "jarvis-dev://auth/callback"
     - "http://localhost:8081/auth/callback"
   allowedGroups:
     - name: jarvis
