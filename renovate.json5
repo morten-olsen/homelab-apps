@@ -28,6 +28,12 @@
       groupSlug: "dockerimages-minor-patch",
       automerge: true,
     },
+    {
+      description: "Update Gotenberg manually after checking Paperless-ngx compatibility",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["gotenberg/gotenberg", "docker.io/gotenberg/gotenberg"],
+      enabled: false,
+    },
   ],
   customManagers: [
     {
