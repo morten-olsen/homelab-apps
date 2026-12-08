@@ -43,6 +43,8 @@ spec:
   grantTypes:
     - authorization_code
     - refresh_token
+    # The CLI signs in as the person with a code entered in a browser (jarvis login).
+    - urn:ietf:params:oauth:grant-type:device_code
   redirectUris:
     - "https://{{ .Values.subdomain }}.{{ .Values.globals.domain }}/auth/callback"
     - "jarvis://auth/callback"
