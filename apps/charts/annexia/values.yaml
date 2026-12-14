@@ -1,0 +1,59 @@
+# Annexia: a typed document store that systems push into and apps and agents search
+# (code.olsen.cloud/morten-olsen/annexia). Data lives in a database on the shared Postgres.
+image:
+  repository: code.olsen.cloud/morten-olsen/annexia
+  # Pinned by tag and digest; the registry's tags move. Release tags rewrite this line
+  # (annexia's packages/release/src/deploy-release.ts).
+  tag: 59866e5d@sha256:a90d0b6b0e4c43936e68f0f92b4507a4f98956590435ac618a53485954c9a640
+  pullPolicy: IfNotPresent
+
+# Personal data from many systems: private gateway only (LAN and VPN).
+subdomain: annexia
+
+deployment:
+  # Writes are serialized in the database, so a rolling update can overlap two pods safely.
+  strategy: RollingUpdate
+  replicas: 1
+  revisionHistoryLimit: 2
+
+container:
+  port: 8080
+  healthProbe:
+    type: httpGet
+    path: /api/health
+    port: http
+    periodSeconds: 10
+    timeoutSeconds: 3
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: "1", memory: 512Mi }
+
+service:
+  port: 80
+  type: ClusterIP
+
+probe:
+  path: /api/health
+
+virtualService:
+  enabled: true
+  gateways:
+    public: false
+    private: true
+
+# A database on the shared cluster; the operator writes annexia-connection.
+database:
+  enabled: true
+
+env:
+  ANNEXIA_DATABASE_URL:
+    valueFrom:
+      secretKeyRef:
+        name: "{release}-connection"
+        key: url
+  # Public keys trusted to sign client tokens (JWKS). Public by design; the private key stays with
+  # whoever mints tokens (`annexia token mint`). Rotate by adding a key here first.
+  ANNEXIA_AUTH_KEYS:
+    value: '{"keys":[{"kty":"OKP","crv":"Ed25519","x":"Ghvo4MUBEptls6EoDIrQfp-t7iTjGAoqDKsLfEKoJMw","kid":"annexia-prod-2026-12","alg":"EdDSA","use":"sig"}]}'
+  ANNEXIA_LOG_LEVEL:
+    value: info

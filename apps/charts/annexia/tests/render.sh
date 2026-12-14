@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Asserts the contract Annexia needs from this chart: private-only exposure, its database on the
+# shared cluster wired in as ANNEXIA_DATABASE_URL, trusted signing keys, and an image pinned by
+# digest on the line annexia's release automation rewrites.
+set -euo pipefail
+chart="$(cd "$(dirname "$0")/.." && pwd)"
+root="$(cd "$chart/../../.." && pwd)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+yq '{"globals": .globals}' "$root/apps/root/values.yaml" > "$tmp/globals.yaml"
+helm template annexia "$chart" --namespace prod --values "$tmp/globals.yaml" > "$tmp/rendered.yaml"
+yq -o=json -I=0 'select(.kind != null)' "$tmp/rendered.yaml" > "$tmp/all.json"
+grep -Eq '^  tag: [0-9a-f.]+@sha256:[0-9a-f]{64}$' "$chart/values.yaml" \
+  || { echo "image.tag must be <tag>@sha256:<digest> on its own line"; exit 1; }
+python3 - "$tmp/all.json" <<'PY'
+import json
+import sys
+
+docs = [json.loads(line) for line in open(sys.argv[1]) if line.strip()]
+def one(kind, name):
+    found = [d for d in docs if d["kind"] == kind and d["metadata"]["name"] == name]
+    assert len(found) == 1, f"expected one {kind}/{name}, found {len(found)}"
+    return found[0]
+
+db = one("PostgresDatabase", "annexia")
+assert db["spec"]["clusterRef"] == {"name": "postgres", "namespace": "shared"}, db["spec"]
+
+container = one("Deployment", "annexia")["spec"]["template"]["spec"]["containers"][0]
+env = {e["name"]: e for e in container["env"]}
+assert env["ANNEXIA_DATABASE_URL"]["valueFrom"]["secretKeyRef"] == {"name": "annexia-connection", "key": "url"}
+keys = json.loads(env["ANNEXIA_AUTH_KEYS"]["value"])["keys"]
+assert keys and all(k.get("kid") and "d" not in k for k in keys), "public keys only, each with a kid"
+
+services = [d for d in docs if d["kind"] == "VirtualService"]
+assert [d["metadata"]["name"] for d in services] == ["annexia-private"], "private gateway only"
+assert "shared/public" not in services[0]["spec"]["gateways"], services[0]["spec"]["gateways"]
+PY
+echo "annexia chart: ok"
