@@ -46,6 +46,10 @@ database:
   enabled: true
 
 env:
+  # Explicit, because Kubernetes injects service links for the `annexia` Service
+  # (ANNEXIA_PORT=tcp://<ip>:80), which would otherwise become the listen port.
+  ANNEXIA_PORT:
+    value: "8080"
   ANNEXIA_DATABASE_URL:
     valueFrom:
       secretKeyRef:
