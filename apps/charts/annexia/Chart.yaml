@@ -1,0 +1,9 @@
+apiVersion: v2
+name: annexia
+description: Typed document store with search, a change feed and MCP (code.olsen.cloud/morten-olsen/annexia)
+type: application
+version: 0.1.0
+dependencies:
+  - name: homelab-common
+    version: 0.3.0
+    repository: https://mortenolsen.pro/homelab-core/
