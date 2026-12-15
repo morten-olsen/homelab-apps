@@ -45,6 +45,29 @@ virtualService:
 database:
   enabled: true
 
+# People sign in through Authentik (templates/oidc.yaml; annexia's ADR-0033). Not `enabled`: the
+# client is the chart's own, since homelab-common's cannot be public or take a loopback redirect.
+oidc:
+  # Who may sign in, beyond the app's own group (gitops/<namespace>/annexia). Everyone let in is an
+  # Annexia admin.
+  allowedGroups:
+    - name: admin
+      namespace: shared
+  group:
+    members: []
+  client:
+    # Usernames, so documents a person writes show a readable written_by.
+    subjectMode: user_username
+    scopes: [openid, profile, email, offline_access]
+    grantTypes:
+      - authorization_code
+      - refresh_token
+      # annexia login: a code confirmed in a browser on any device. Needs Authentik's brand
+      # device-code flow, which OpenBao's device login already uses.
+      - urn:ietf:params:oauth:grant-type:device_code
+    # Signs access tokens with a keypair (RS256), which Annexia checks against the published keys.
+    signingKeyName: authentik Self-signed Certificate
+
 # Signs file download links, so links handed to browsers survive restarts.
 externalSecrets:
   - name: "{release}-files"
@@ -70,6 +93,17 @@ env:
   # whoever mints tokens (`annexia token mint`). Rotate by adding a key here first.
   ANNEXIA_AUTH_KEYS:
     value: '{"keys":[{"kty":"OKP","crv":"Ed25519","x":"Ghvo4MUBEptls6EoDIrQfp-t7iTjGAoqDKsLfEKoJMw","kid":"annexia-prod-2026-12","alg":"EdDSA","use":"sig"}]}'
+  # The identity provider people sign in through, as the operator wrote it for the client above.
+  ANNEXIA_OIDC_ISSUER:
+    valueFrom:
+      secretKeyRef:
+        name: "{release}-oidc-credentials"
+        key: issuer
+  ANNEXIA_OIDC_CLIENT_ID:
+    valueFrom:
+      secretKeyRef:
+        name: "{release}-oidc-credentials"
+        key: clientId
   ANNEXIA_LOG_LEVEL:
     value: info
   # File bytes live in RustFS (same namespace), in a bucket Annexia creates on its first write.

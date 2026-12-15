@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Asserts the contract Annexia needs from this chart: private-only exposure, its database on the
 # shared cluster wired in as ANNEXIA_DATABASE_URL, trusted signing keys, file storage in RustFS
-# with a stable link-signing key, and an image pinned by digest on the line annexia's release
-# automation rewrites.
+# with a stable link-signing key, sign-in through a public Authentik client open to shared/admin
+# (browser redirect for the web UI, device code for the CLI),
+# and an image pinned by digest on the line annexia's release automation rewrites.
 set -euo pipefail
 chart="$(cd "$(dirname "$0")/.." && pwd)"
 root="$(cd "$chart/../../.." && pwd)"
@@ -39,6 +40,19 @@ for name, key in [("ANNEXIA_S3_ACCESS_KEY_ID", "access-key"), ("ANNEXIA_S3_SECRE
     assert env[name]["valueFrom"]["secretKeyRef"] == {"name": "rustfs-secrets", "key": key}, env[name]
 assert env["ANNEXIA_FILES_SIGNING_KEY"]["valueFrom"]["secretKeyRef"] == {"name": "annexia-files", "key": "signing-key"}
 one("ExternalSecret", "annexia-files")
+
+for name, key in [("ANNEXIA_OIDC_ISSUER", "issuer"), ("ANNEXIA_OIDC_CLIENT_ID", "clientId")]:
+    assert env[name]["valueFrom"]["secretKeyRef"] == {"name": "annexia-oidc-credentials", "key": key}, env[name]
+client = one("AuthentikClient", "annexia")["spec"]
+assert client["clientType"] == "public", "the browser and CLI use PKCE; a public client has no secret to leak"
+assert client["secretName"] == "annexia-oidc-credentials"
+assert {"name": "admin", "namespace": "shared"} in client["allowedGroups"], client["allowedGroups"]
+assert {"name": "annexia", "namespace": "prod"} in client["allowedGroups"], client["allowedGroups"]
+assert "urn:ietf:params:oauth:grant-type:device_code" in client["grantTypes"], "annexia login uses the device code flow"
+assert {"authorization_code", "refresh_token"} <= set(client["grantTypes"]), client["grantTypes"]
+assert any(u.startswith("https://annexia.") and u.endswith("/auth/callback") for u in client["redirectUris"]), client["redirectUris"]
+assert client["signingKeyName"], "access tokens must be signed with a keypair Annexia can verify"
+one("AuthentikGroup", "annexia")
 
 services = [d for d in docs if d["kind"] == "VirtualService"]
 assert [d["metadata"]["name"] for d in services] == ["annexia-private"], "private gateway only"

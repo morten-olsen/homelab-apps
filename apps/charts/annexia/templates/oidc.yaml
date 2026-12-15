@@ -1,0 +1,35 @@
+{{- /* People sign in through Authentik (annexia's ADR-0033): the web UI with the authorization
+       code flow and PKCE, the CLI (annexia login) with the device code flow, so a server can be
+       signed in over SSH. A public client, so it has no secret. Annexia checks no group: whoever
+       this client lets in is an admin. The operator writes issuer and clientId to
+       annexia-oidc-credentials, which the Deployment reads. */ -}}
+{{ include "common.oidcGroup" (list . .Values) }}
+---
+apiVersion: authentik.homelab.mortenolsen.pro/v1alpha1
+kind: AuthentikClient
+metadata:
+  name: {{ include "common.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+spec:
+  serverRef:
+    name: {{ .Values.globals.authentik.ref.name }}
+    namespace: {{ .Values.globals.authentik.ref.namespace }}
+  name: {{ include "common.fullname" . }}
+  clientType: public
+  secretName: {{ printf "%s-oidc-credentials" (include "common.fullname" .) }}
+  allowedGroups:
+    {{- include "common.allowedGroups" (list . .Values) | nindent 4 }}
+  redirectUris:
+    # The web UI, and Vite's dev server for working on it.
+    - {{ printf "https://%s.%s/auth/callback" .Values.subdomain .Values.globals.domain | quote }}
+    - "http://localhost:5173/auth/callback"
+  {{- with .Values.oidc.client }}
+  subjectMode: {{ .subjectMode }}
+  scopes:
+    {{- toYaml .scopes | nindent 4 }}
+  grantTypes:
+    {{- toYaml .grantTypes | nindent 4 }}
+  signingKeyName: {{ .signingKeyName | quote }}
+  {{- end }}
