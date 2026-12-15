@@ -22,6 +22,31 @@ container:
   healthProbe:
     type: tcpSocket
 
+# Danish OCR. The image installs Tesseract languages eng ita fra spa deu jpn only, so Danish
+# requests fail (422) and English drops æ, ø and å. The init container downloads Tesseract's
+# fast Danish model, pinned to a commit and checked against its SHA-256, and the file is mounted
+# into the image's own language directory next to the others.
+initContainers:
+  - name: tessdata-dan
+    image: curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+    command: ["/bin/sh", "-c"]
+    args:
+      - |
+        set -eu
+        curl -fsSL --retry 3 -o /tessdata/dan.traineddata \
+          https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/923915d4ced2a7235221788285785a29c4a42d4a/dan.traineddata
+        echo "acb1fd074487a31d1294fcdfd7d7c673467ffd8aeacb2ccd61ebcbf04eb4e2fa  /tessdata/dan.traineddata" | sha256sum -c -
+        chmod 0644 /tessdata/dan.traineddata
+    volumeMounts:
+      - name: tessdata-dan
+        mountPath: /tessdata
+
+volumes:
+  - name: tessdata-dan
+    emptyDir: true
+    mountPath: /usr/share/tesseract-ocr/5/tessdata/dan.traineddata
+    subPath: dan.traineddata
+
 service:
   port: 80
 
