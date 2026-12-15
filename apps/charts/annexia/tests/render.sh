@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Asserts the contract Annexia needs from this chart: private-only exposure, its database on the
-# shared cluster wired in as ANNEXIA_DATABASE_URL, trusted signing keys, and an image pinned by
-# digest on the line annexia's release automation rewrites.
+# shared cluster wired in as ANNEXIA_DATABASE_URL, trusted signing keys, file storage in RustFS
+# with a stable link-signing key, and an image pinned by digest on the line annexia's release
+# automation rewrites.
 set -euo pipefail
 chart="$(cd "$(dirname "$0")/.." && pwd)"
 root="$(cd "$chart/../../.." && pwd)"
@@ -31,6 +32,13 @@ assert env["ANNEXIA_PORT"]["value"] == str(container["ports"][0]["containerPort"
 assert env["ANNEXIA_DATABASE_URL"]["valueFrom"]["secretKeyRef"] == {"name": "annexia-connection", "key": "url"}
 keys = json.loads(env["ANNEXIA_AUTH_KEYS"]["value"])["keys"]
 assert keys and all(k.get("kid") and "d" not in k for k in keys), "public keys only, each with a kid"
+
+assert env["ANNEXIA_FILES_URL"]["value"].startswith("s3://"), "files must go to object storage, not the pod"
+assert env["ANNEXIA_S3_ENDPOINT"]["value"] == "http://rustfs.prod.svc.cluster.local:9000"
+for name, key in [("ANNEXIA_S3_ACCESS_KEY_ID", "access-key"), ("ANNEXIA_S3_SECRET_ACCESS_KEY", "secret-key")]:
+    assert env[name]["valueFrom"]["secretKeyRef"] == {"name": "rustfs-secrets", "key": key}, env[name]
+assert env["ANNEXIA_FILES_SIGNING_KEY"]["valueFrom"]["secretKeyRef"] == {"name": "annexia-files", "key": "signing-key"}
+one("ExternalSecret", "annexia-files")
 
 services = [d for d in docs if d["kind"] == "VirtualService"]
 assert [d["metadata"]["name"] for d in services] == ["annexia-private"], "private gateway only"

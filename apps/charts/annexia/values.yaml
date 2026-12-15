@@ -45,6 +45,17 @@ virtualService:
 database:
   enabled: true
 
+# Signs file download links, so links handed to browsers survive restarts.
+externalSecrets:
+  - name: "{release}-files"
+    passwords:
+      - name: signing-key
+        length: 48
+        encoding: hex
+        allowRepeat: true
+        secretKeys:
+          - signing-key
+
 env:
   # Explicit, because Kubernetes injects service links for the `annexia` Service
   # (ANNEXIA_PORT=tcp://<ip>:80), which would otherwise become the listen port.
@@ -61,3 +72,24 @@ env:
     value: '{"keys":[{"kty":"OKP","crv":"Ed25519","x":"Ghvo4MUBEptls6EoDIrQfp-t7iTjGAoqDKsLfEKoJMw","kid":"annexia-prod-2026-12","alg":"EdDSA","use":"sig"}]}'
   ANNEXIA_LOG_LEVEL:
     value: info
+  # File bytes live in RustFS (same namespace), in a bucket Annexia creates on its first write.
+  # It uses RustFS's root keys while it is the only consumer; give it its own user if others join.
+  ANNEXIA_FILES_URL:
+    value: s3://annexia/files
+  ANNEXIA_S3_ENDPOINT:
+    value: http://rustfs.{namespace}.svc.cluster.local:9000
+  ANNEXIA_S3_ACCESS_KEY_ID:
+    valueFrom:
+      secretKeyRef:
+        name: rustfs-secrets
+        key: access-key
+  ANNEXIA_S3_SECRET_ACCESS_KEY:
+    valueFrom:
+      secretKeyRef:
+        name: rustfs-secrets
+        key: secret-key
+  ANNEXIA_FILES_SIGNING_KEY:
+    valueFrom:
+      secretKeyRef:
+        name: "{release}-files"
+        key: signing-key
