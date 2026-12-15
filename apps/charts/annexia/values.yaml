@@ -45,7 +45,7 @@ virtualService:
 database:
   enabled: true
 
-# People sign in through Authentik (templates/oidc.yaml; annexia's ADR-0033). Not `enabled`: the
+# People sign in through Authentik (templates/oidc.yaml; annexia's ADR-0034). Not `enabled`: the
 # client is the chart's own, since homelab-common's cannot be public or take a loopback redirect.
 oidc:
   # Who may sign in, beyond the app's own group (gitops/<namespace>/annexia). Everyone let in is an
