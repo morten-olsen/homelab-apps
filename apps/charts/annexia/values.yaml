@@ -109,6 +109,9 @@ env:
   # of access tokens. Its members administer Annexia; without it, people get only assigned policies.
   ANNEXIA_OIDC_ADMIN_GROUP:
     value: gitops/shared/admin
+  # Each user chooses their own public HTTPS push distributor.
+  ANNEXIA_UNIFIED_PUSH_ORIGINS:
+    value: "*"
   ANNEXIA_LOG_LEVEL:
     value: info
   # File bytes live in RustFS (same namespace), in a bucket Annexia creates on its first write.

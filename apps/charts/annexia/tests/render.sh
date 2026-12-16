@@ -29,6 +29,7 @@ assert db["spec"]["clusterRef"] == {"name": "postgres", "namespace": "shared"}, 
 
 container = one("Deployment", "annexia")["spec"]["template"]["spec"]["containers"][0]
 env = {e["name"]: e for e in container["env"]}
+assert env["ANNEXIA_UNIFIED_PUSH_ORIGINS"]["value"] == "*"
 assert env["ANNEXIA_PORT"]["value"] == str(container["ports"][0]["containerPort"]), "listen port must override the ANNEXIA_PORT service link"
 assert env["ANNEXIA_DATABASE_URL"]["valueFrom"]["secretKeyRef"] == {"name": "annexia-connection", "key": "url"}
 keys = json.loads(env["ANNEXIA_AUTH_KEYS"]["value"])["keys"]
