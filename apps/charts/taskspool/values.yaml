@@ -6,7 +6,7 @@ image:
   # <version>@sha256:<digest>, written by taskspool's release pipeline (scripts/deploy-release.mjs) when a
   # release is published. Empty until the first release: the chart then renders no workload, only the
   # sign-in client, the keys and the data volume.
-  tag: "0.8.0@sha256:a7b3a6a89e99f3b402639ec70ea50a27ea3b85a568378801d969abd1bbb4361c"
+  tag: "0.9.0@sha256:04583c434026f6a98e6871fd668b52b161d71d842ca2bf11bdc05efa2fa90af8"
   pullPolicy: IfNotPresent
 
 # Private gateway only: https://taskspool.<domain>, LAN and VPN.
