@@ -4,7 +4,7 @@ image:
   repository: code.olsen.cloud/morten-olsen/annexia
   # Pinned by tag and digest; the registry's tags move. Release tags rewrite this line
   # (annexia's packages/release/src/deploy-release.ts).
-  tag: 3.3.0@sha256:720beae4e545b2454fa34c259e4e68dcb2c6247370042b77d88b4dc3091b47aa
+  tag: 3.4.0@sha256:7bbd811a384036feb6c7eae71f8952ba757a13cb2b3fd547cef8bd0148a67ae9
   pullPolicy: IfNotPresent
 
 # Personal data from many systems: private gateway only (LAN and VPN).
