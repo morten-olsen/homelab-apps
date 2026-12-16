@@ -62,8 +62,15 @@ spec:
           env:
             - { name: PORT, value: {{ $c.port | quote }} }
             - { name: PLANS_HOST, value: "0.0.0.0" }
+            # Before plans 0.6.0 (ADR 0012) the data was this SQLite file; kept until the move is settled.
             - { name: PLANS_SERVER_DB, value: /data/plans.db }
             - { name: PLANS_WEB_ROOT, value: /opt/plans-web }
+            # The data lives in Annexia (plans ADR 0012), reached through the private gateway: Plans runs
+            # outside the mesh, and namespace isolation refuses callers without a mesh identity.
+            - { name: PLANS_ANNEXIA_URL, value: {{ .Values.annexia.url | quote }} }
+            - name: PLANS_ANNEXIA_TOKEN
+              valueFrom:
+                secretKeyRef: { name: plans-annexia, key: token }
             - { name: TZ, value: {{ .Values.globals.timezone | default "UTC" | quote }} }
             - name: PLANS_OIDC_ISSUER
               valueFrom:

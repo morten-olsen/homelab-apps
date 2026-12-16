@@ -28,6 +28,10 @@ service:
 probe:
   path: /api/health
 
+# Where the data lives (plans ADR 0012); the token is the SealedSecret plans-annexia.
+annexia:
+  url: https://annexia.olsen.cloud
+
 persistentVolumeClaims:
   - name: data
     size: 2Gi
