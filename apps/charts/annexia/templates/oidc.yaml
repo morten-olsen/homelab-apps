@@ -1,7 +1,7 @@
 {{- /* People sign in through Authentik (annexia's ADR-0034): the web UI with the authorization
        code flow and PKCE, the CLI (annexia login) with the device code flow, so a server can be
-       signed in over SSH. A public client, so it has no secret. Annexia checks no group: whoever
-       this client lets in is an admin. The operator writes issuer and clientId to
+       signed in over SSH. A public client, so it has no secret. Members of gitops/shared/admin are
+       Annexia admins; others get the policies assigned to their groups (annexia's ADR-0049). The operator writes issuer and clientId to
        annexia-oidc-credentials, which the Deployment reads. */ -}}
 {{ include "common.oidcGroup" (list . .Values) }}
 ---

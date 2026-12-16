@@ -48,8 +48,9 @@ database:
 # People sign in through Authentik (templates/oidc.yaml; annexia's ADR-0034). Not `enabled`: the
 # client is the chart's own, since homelab-common's cannot be public or take a loopback redirect.
 oidc:
-  # Who may sign in, beyond the app's own group (gitops/<namespace>/annexia). Everyone let in is an
-  # Annexia admin.
+  # Who may sign in, beyond the app's own group (gitops/<namespace>/annexia). Members of
+  # gitops/shared/admin administer Annexia (ANNEXIA_OIDC_ADMIN_GROUP below); everyone else gets the
+  # policies an admin assigns their groups in Annexia's settings (annexia's ADR-0049).
   allowedGroups:
     - name: admin
       namespace: shared
@@ -104,6 +105,10 @@ env:
       secretKeyRef:
         name: "{release}-oidc-credentials"
         key: clientId
+  # Authentik's name for the shared admin group, as the profile scope puts it in the groups claim
+  # of access tokens. Its members administer Annexia; without it, people get only assigned policies.
+  ANNEXIA_OIDC_ADMIN_GROUP:
+    value: gitops/shared/admin
   ANNEXIA_LOG_LEVEL:
     value: info
   # File bytes live in RustFS (same namespace), in a bucket Annexia creates on its first write.
