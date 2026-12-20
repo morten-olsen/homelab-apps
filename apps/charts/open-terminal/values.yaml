@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/open-webui/open-terminal
-  tag: 0.18.9@sha256:3e73e53ab947d4b35923c75b65e46ec53b7c77a60ee4f80c4804fd8437ee240b
+  tag: 0.19.4@sha256:348666ae902584b3945156006965034d5e9007548d9f252a53c587c0a316457b
   pullPolicy: IfNotPresent
 
 subdomain: open-terminal
