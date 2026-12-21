@@ -1,6 +1,6 @@
 image:
   repository: codeberg.org/forgejo/forgejo
-  tag: 17@sha256:879f4f10a98e3e167b32cde5f7ae3af0163d50bfacf567559a27a0e95a95670c
+  tag: 17@sha256:e48e91547a2d7dcfc32e667d27a5b168e3e38d08e8d242dcfdc3d945d725ea66
   pullPolicy: IfNotPresent
 
 subdomain: code
