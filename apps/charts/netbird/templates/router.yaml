@@ -144,4 +144,6 @@ spec:
   resources:
     requests:
       storage: 64Mi
+{{- $router := dict "persistentVolumeClaims" (list (dict "name" "router-state" "backup" true "backupSchedule" "24 4 * * *")) "globals" .Values.globals }}
+{{ include "common.backup" (list . $router) }}
 {{- end }}
