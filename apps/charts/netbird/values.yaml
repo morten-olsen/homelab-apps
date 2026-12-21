@@ -37,7 +37,7 @@ netbird:
 images:
   dashboardImage:
     repository: netbirdio/dashboard
-    tag: v2.100.0@sha256:0b06599c1ce9b91448faf3fae682fe66603c67034b2bd093dc66165283d031cd
+    tag: v2.103.1@sha256:ce099074c41c54e79bb60f46f34f711c588cabf42f8b56b3e10b5e8f38826319
     pullPolicy: IfNotPresent
   managementImage:
     repository: netbirdio/management
