@@ -1,1 +1,1 @@
-{{ include "common.all" (list . .Values) | replace "  selector:\n    app.kubernetes.io/name:" "  selector:\n    maintenance: held\n    app.kubernetes.io/name:" | replace "  replicas: 1" "  replicas: 0" }}
+{{ include "common.all" (list . .Values) | replace "  selector:\n    app.kubernetes.io/name:" "  selector:\n    maintenance: held\n    app.kubernetes.io/name:" }}
