@@ -166,5 +166,5 @@ actions:
       - "ubuntu-latest:docker://gitea/runner-images:ubuntu-24.04-slim-v26.11.25@sha256:ac88cee817121a6d8b49b7c316676df2ecffbcfbcfa69b4d8c861ab7529547d6"
       - "ubuntu-slim-latest:docker://gitea/runner-images:ubuntu-24.04-slim-v26.11.25@sha256:ac88cee817121a6d8b49b7c316676df2ecffbcfbcfa69b4d8c861ab7529547d6"
       - "ubuntu-full-latest:docker://gitea/runner-images:ubuntu-24.04-full-v26.11.25@sha256:e387ebe347230c35e1a7f173a0dcf1947d6726c6c542e9b65b0ffc1c6928a601"
-      - "docker-cli:docker://code.forgejo.org/oci/docker:cli@sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25"
+      - "docker-cli:docker://code.forgejo.org/oci/docker:cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439"
       - "node-bookworm:docker://code.forgejo.org/oci/node:20-bookworm"
