@@ -1,6 +1,6 @@
 image:
   repository: docker.io/decolua/9router
-  tag: 0.5.123@sha256:b5f68a9d0f89a805f574b32ed00103a7f205ae0ddaa4e508ad6440e58a9bd07b
+  tag: 0.6.3@sha256:b85b40e1f1685a77e2594e634124e6ff6bb934668bbd4bbbade646d8dd2ff5f4
   pullPolicy: IfNotPresent
 
 subdomain: 9router
