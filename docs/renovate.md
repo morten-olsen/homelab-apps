@@ -1,15 +1,13 @@
 # Renovate updates
 
-`.woodpecker/renovate.yaml` runs the shared Renovate plugin on cron and manual
-events. It opens Forgejo pull requests and merges container image minor and patch
-updates after CI passes. Renovate performs PR merges itself (`platformAutomerge:
-false`) because there are no branch protections enforcing checks in Forgejo.
-Eligible updates use a separate group so major updates and digest-only rebuilds
-still require review. Helm chart and tool updates also remain manual. ArgoCD can
-deploy merged image updates automatically; passing chart checks does not establish
-application runtime compatibility. With the weekly cron, a passing PR merges on
-a subsequent Renovate run, not immediately when CI finishes.
-`renovate.json5` groups Docker updates and requires digest pins. Runner job images
+Woodpecker runs `renovate-weekly` on `main` each Sunday at 03:00 UTC.
+To run it on demand, select **Run pipeline** on `main` with workflow `renovate`,
+or use `woodpecker-cli pipeline create --branch main --workflow renovate homelab/apps`.
+Wait for other scans to finish before starting one. Renovate opens PRs for
+review without merging them. ArgoCD may deploy changes after a human merge.
+Chart checks alone cannot establish runtime compatibility.
+
+Image updates retain digest pins. Runner job images
 inside Forgejo labels use a custom regex manager because they are not Kubernetes
 image fields. Their versioning rule preserves the Ubuntu version and slim/full
 variant while comparing the dated image releases.
@@ -50,7 +48,7 @@ Remaining moving tags are digest-pinned and require manual review of rebuilds:
 
 Renovate ignores `**/*.disabled/**`, matching the ApplicationSet's disabled-chart
 convention. Neither image pins nor chart dependencies in those directories are
-updated, so the Docker group describes enabled applications rather than dormant ones.
+updated.
 
 Re-enabling an app is a manual upgrade and recovery decision. Before removing
 `.disabled` on `main`, inspect any retained databases and volumes, review upstream
@@ -81,7 +79,7 @@ Digest-only image rebuilds may have no corresponding release notes.
 
 That manager needs `autoReplaceStringTemplate` to reconstruct the entire
 `docker://repository:tag@digest` reference. Without it, Renovate can discover an
-unpinned image but cannot add its first digest, and the whole Docker group fails
+unpinned image but cannot add its first digest, and the affected branch fails
 with `Error updating branch: update failure` (HOMEIT-510).
 
 `.woodpecker/renovate-config.yaml` validates the config and runs
