@@ -5,7 +5,7 @@ metadata:
 spec:
   strategy:
     type: Recreate
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: "{{ .Release.Name }}-server"
@@ -19,6 +19,8 @@ spec:
           image: "{{ .Values.server.image.repository }}:{{ .Values.server.image.tag }}"
           imagePullPolicy: "{{ .Values.server.image.pullPolicy }}"
           env:
+            - name: IMMICH_WORKERS_INCLUDE
+              value: api
             - name: DB_URL
               valueFrom:
                 secretKeyRef:
@@ -85,7 +87,14 @@ spec:
             - mountPath: /usr/src/app/library
               name: library
             - mountPath: /mnt/media/nas
+              readOnly: true
               name: nas
+          # Major upgrades rebuild vector indexes before the API can listen.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
           livenessProbe:
             tcpSocket:
               port: http
