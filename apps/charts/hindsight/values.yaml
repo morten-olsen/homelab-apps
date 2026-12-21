@@ -35,7 +35,7 @@ api:
 
   image:
     repository: ghcr.io/vectorize-io/hindsight-api
-    tag: 1.3.0@sha256:c054765e9196fb1fe63497be06bcb55256c9024cc9314f951dc59858985ab242
+    tag: 1.3.3@sha256:531b56f3d7085e26c7616f5a8fe17694a3e154f09b55dfba59ee2991ae2a2774
     pullPolicy: IfNotPresent
 
   subdomain: hindsight-api
@@ -136,7 +136,7 @@ api:
 ui:
   image:
     repository: ghcr.io/vectorize-io/hindsight-control-plane
-    tag: 1.3.0@sha256:df58ce2597e837f359684cfe0e004aaa93bbb89983f1f1b8bd2cab881b457554
+    tag: 1.3.3@sha256:3f3f542a41483f263939b96f39f7b4bedfc66be83923e1f9281d945fbd965b07
     pullPolicy: IfNotPresent
 
   subdomain: hindsight
