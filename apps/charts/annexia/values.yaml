@@ -38,7 +38,7 @@ probe:
 virtualService:
   enabled: true
   gateways:
-    public: false
+    public: true
     private: true
 
 # A database on the shared cluster; the operator writes annexia-connection.
