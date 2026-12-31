@@ -11,7 +11,7 @@
 # them under Users.
 image:
   repository: samanhappy/mcphub
-  tag: 1.4.0@sha256:753318476430f233f4b44189224ec5f4bef2691d535f1a98c24429e416bdee8f
+  tag: 1.4.4@sha256:ddd761da053afc783160f7dc380a4743c66daa799dd1fa41d81429e6245d1d1e
   pullPolicy: IfNotPresent
 
 subdomain: mcphub
