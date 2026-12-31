@@ -41,15 +41,15 @@ images:
     pullPolicy: IfNotPresent
   managementImage:
     repository: netbirdio/management
-    tag: 0.84.0@sha256:9e8767e019fcf0a5dca3021eb6e139db3e44950e0ea6a5df5fe3a2433f3dcf15
+    tag: 0.86.1@sha256:08eebbd2de1059559e44c40c90fb5e47e381cd8b3eb6167854a5b82d164f8874
     pullPolicy: IfNotPresent
   signalImage:
     repository: netbirdio/signal
-    tag: 0.84.0@sha256:b26fb37e177118bf4910feed7f48f15c0c7b5bed81e35eb4b01d585caf21ac4f
+    tag: 0.86.1@sha256:3ea8739dc2c0de8a6b00968d3c40795e5251afa97192a70079dc7e775d090ee8
     pullPolicy: IfNotPresent
   relayImage:
     repository: netbirdio/relay
-    tag: 0.84.0@sha256:a6f26047934d0a9cf03e644e91f37c4816366ccd0e755347c8b00b2619e86a3f
+    tag: 0.86.1@sha256:f97bb060b062977c20259df7139a4c5a561c17de35e6ebbc43aa5d8d09dffc16
     pullPolicy: IfNotPresent
   coturnImage:
     repository: coturn/coturn
@@ -61,7 +61,7 @@ images:
     pullPolicy: IfNotPresent
   busyboxImage:
     repository: docker.io/library/busybox
-    tag: 1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+    tag: 1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
     pullPolicy: IfNotPresent
 
 # Private DNS records for dashboardHost and clientHost point LAN/VPN clients at
