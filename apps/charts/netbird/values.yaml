@@ -57,7 +57,7 @@ images:
     pullPolicy: IfNotPresent
   routerImage:
     repository: netbirdio/netbird
-    tag: 0.84.0@sha256:0095ff483b5a06b0f4e9528032e4dd28a9ec126dc2e246c2336d3a7a4d54fcbe
+    tag: 0.86.1@sha256:6cf2ab75e3359c54a4cb8afbbd97f06483e71baef842cb41ea989609cb8efadf
     pullPolicy: IfNotPresent
   busyboxImage:
     repository: docker.io/library/busybox
